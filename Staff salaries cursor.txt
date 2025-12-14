@@ -1,0 +1,98 @@
+/*Create Staff Salaries Master Table */
+
+CREATE TABLE 
+    STAFF_SALARIES (
+        PF_NO VARCHAR2(20),
+        STAFF_NAME VARCHAR2(50),
+        GRADE VARCHAR2(20),
+        DATE_OF_EMPLOYMENT DATE, 
+        SALARY NUMBER , BONUS NUMBER
+);
+
+
+/*Insert records into staff salaries table */
+
+INSERT INTO STAFF_SALARIES (PF_NO,STAFF_NAME,GRADE,DATE_OF_EMPLOYMENT,SALARY,KPI_RATINGS)
+VALUES('7564','VICTOR OWUOR','SG2','16-APR-18',212549,'MET EXPECTATIONS');
+
+INSERT INTO STAFF_SALARIES (PF_NO,STAFF_NAME,GRADE,DATE_OF_EMPLOYMENT,SALARY,KPI_RATINGS)
+VALUES('9244','JOSEPH KATHONYA','MG10','03-SEP-22',408112,'MET EXPECTATIONS');
+
+INSERT INTO STAFF_SALARIES (PF_NO,STAFF_NAME,GRADE,DATE_OF_EMPLOYMENT,SALARY,KPI_RATINGS)
+VALUES('7563','VALENTINE CHEPWOGEN','MG11','27-MAR-14',359109,'EXCEEDED EXPECTATIONS');
+
+INSERT INTO STAFF_SALARIES (PF_NO,STAFF_NAME,GRADE,DATE_OF_EMPLOYMENT,SALARY,KPI_RATINGS)
+VALUES('4088','LEWIS EDWIN KIMANYA','SG1','05-MAY-19',275522,'EXCEPTIONAL');
+
+INSERT INTO STAFF_SALARIES (PF_NO,STAFF_NAME,GRADE,DATE_OF_EMPLOYMENT,SALARY,KPI_RATINGS)
+VALUES('3144','TEVIN OLOO','MG12','12-JUN-07',319224,'MET EXPECTATIONS');
+
+INSERT INTO STAFF_SALARIES (PF_NO,STAFF_NAME,GRADE,DATE_OF_EMPLOYMENT,SALARY,KPI_RATINGS)
+VALUES('6044','JUNIOR MWAMBE','MG7','16-OCT-16',495007,'EXCEEDED EXPECTATIONS');
+
+INSERT INTO STAFF_SALARIES (PF_NO,STAFF_NAME,GRADE,DATE_OF_EMPLOYMENT,SALARY,KPI_RATINGS)
+VALUES('7911','ANNE KARIUKI','MG8','03-FEB-20',521800,'MET EXPECTATIONS');
+
+INSERT INTO STAFF_SALARIES (PF_NO,STAFF_NAME,GRADE,DATE_OF_EMPLOYMENT,SALARY,KPI_RATINGS)
+VALUES('9477','LYDIA AKOTH','MG9','03-DEC-17',459005,'EXCEPTIONAL');
+
+INSERT INTO STAFF_SALARIES (PF_NO,STAFF_NAME,GRADE,DATE_OF_EMPLOYMENT,SALARY,KPI_RATINGS)
+VALUES('8244','CYNTHIA ACHIENG','UNION','05-MAY-23',102088,'EXCEPTIONAL');
+
+
+/*Enable display of records on buffer */
+
+SET SERVEROUTPUT ON;
+/* PROCEDURE TO ALLOCATE BONUS TO EACH STAFF USING PL/SQL */
+
+
+
+DECLARE                 ---declare variables----------
+    CURSOR emp_cursor IS
+        SELECT PF_NO,SALARY,KPI_RATINGS FROM STAFF_SALARIES;
+        
+    v_pf_no staff_salaries.pf_no%TYPE;
+    v_salary staff_salaries.salary%TYPE;
+    v_bonus NUMBER;
+    v_kpi_ratings staff_salaries.kpi_ratings%TYPE;
+    
+BEGIN               ------open cursor---------------
+    OPEN emp_cursor;
+    
+    LOOP
+        FETCH emp_cursor INTO v_pf_no, v_salary, v_kpi_ratings;
+        EXIT WHEN emp_cursor%NOTFOUND;
+        
+        IF v_kpi_ratings = 'MET EXPECTATIONS' THEN 
+            v_bonus := v_salary * 0.10 * 12;
+            
+        ELSIF v_kpi_ratings = 'EXCEEDED EXPECTATIONS' THEN 
+            v_bonus := v_salary * 0.15 * 12;
+            
+        ELSIF v_kpi_ratings = 'EXCEPTIONAL' THEN 
+            v_bonus := v_salary * 0.20 * 12;
+            
+        ELSE
+            v_bonus := 0;  -- default if rating is unknown
+            
+        END IF;
+        
+         -- DBMS OUTPUT
+        DBMS_OUTPUT.PUT_LINE(
+            'PF_NO: ' || v_pf_no ||
+            ' | Salary: ' || v_salary ||
+            ' | KPI: ' || v_kpi_ratings ||
+            ' | Bonus: ' || v_bonus
+        );
+            
+        UPDATE staff_salaries
+        SET bonus = v_bonus
+        WHERE pf_no = v_pf_no;
+    END LOOP;
+    
+
+    CLOSE emp_cursor;
+END;
+/
+
+COMMIT;
